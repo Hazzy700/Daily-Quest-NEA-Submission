@@ -10,6 +10,10 @@ namespace Daily_Quest
     {
         public UiSource() { }
         public string Name = "Base";
+
+        public int Selected = 0;
+        public int MaxSelect = 0;
+
         public bool IsEnabled(AppState State)
         {
             if (State.CurrentlyEnabledUI == this.Name)
@@ -24,7 +28,18 @@ namespace Daily_Quest
         }
         public virtual void Update(AppState State)
         {
-            
+            if (MaxSelect > 0)
+            {
+                if (State.InputManager.LastKey == ConsoleKey.DownArrow)
+                {
+                    Selected += 1;
+                }
+                if (State.InputManager.LastKey == ConsoleKey.UpArrow)
+                {
+                    Selected -= 1;
+                }
+                Selected %= MaxSelect;
+            }
         }
     }
 }
