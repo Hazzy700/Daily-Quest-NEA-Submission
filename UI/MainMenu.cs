@@ -34,5 +34,13 @@ namespace Daily_Quest
                 State.Display.WriteString("=============", new ScreenPosition(0, 0.5, -1, 1), AnchorPoint.Middle);
             }
         }
+        public override void Select(AppState State)
+        {
+            base.Select(State);
+            if (Selected == 3)
+            {
+                State.Exit = true;
+            }
+        }
     }
 }

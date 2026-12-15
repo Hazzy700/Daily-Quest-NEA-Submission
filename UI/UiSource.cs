@@ -28,18 +28,30 @@ namespace Daily_Quest
         }
         public virtual void Update(AppState State)
         {
-            if (MaxSelect > 0)
+            if (IsEnabled(State))
             {
-                if (State.InputManager.LastKey == ConsoleKey.DownArrow)
+                if (MaxSelect > 0)
                 {
-                    Selected += 1;
+                    if (State.InputManager.LastKey == ConsoleKey.DownArrow)
+                    {
+                        Selected += 1;
+                    }
+                    if (State.InputManager.LastKey == ConsoleKey.UpArrow)
+                    {
+                        Selected -= 1;
+                    }
+                    Selected %= MaxSelect;
                 }
-                if (State.InputManager.LastKey == ConsoleKey.UpArrow)
+
+                if (State.InputManager.LastKey == ConsoleKey.Enter)
                 {
-                    Selected -= 1;
+                    Select(State);
                 }
-                Selected %= MaxSelect;
             }
+        }
+        public virtual void Select(AppState State)
+        {
+            return;
         }
     }
 }

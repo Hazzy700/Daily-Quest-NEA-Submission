@@ -7,13 +7,14 @@ using System.Threading;
 
 namespace Daily_Quest
 {
-    struct AppState
+    class AppState
     {
         public string CurrentlyEnabledUI;
         public SavedData Data;
         public List<UiSource> UiSources;
         public Screen Display;
         public Input InputManager;
+        public bool Exit;
     }
     internal class Program
     {
@@ -30,6 +31,7 @@ namespace Daily_Quest
             State.Display = Display;
             State.UiSources = Sources;
             State.InputManager = InputManager;
+            State.Exit = false;
 
             // Sources
             MainMenu mainMenu = new MainMenu(State);
@@ -38,8 +40,7 @@ namespace Daily_Quest
             Statistics statistics = new Statistics(State);
 
             // Main
-            bool exit = false;
-            while (!exit)
+            while (!State.Exit)
             {
                 Thread.Sleep(1000 / 60);
                 State.InputManager.Update();
