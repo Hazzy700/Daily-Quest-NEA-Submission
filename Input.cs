@@ -8,6 +8,16 @@ namespace Daily_Quest
 {
     internal class Input
     {
-        
+        public Input() { }
+        public ConsoleKey? LastKey;
+        public void Update()
+        {
+            LastKey = null;
+
+            if (Console.KeyAvailable)
+            {
+                LastKey = Console.ReadKey(true).Key;
+            }
+        }
     }
 }

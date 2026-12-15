@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="OtherTypes\SavedData.cs" />
     <Compile Include="OtherTypes\ScreenPosition.cs" />
     <Compile Include="UI\Achievements.cs" />
     <Compile Include="UI\Statistics.cs" />

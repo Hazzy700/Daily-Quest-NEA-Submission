@@ -8,13 +8,14 @@ namespace Daily_Quest
 {
     internal class Statistics : UiSource
     {
-        static void Initialise(Screen Display)
+        public Statistics(AppState State) { Initialise(State); Name = "Statistics"; }
+        public override void Initialise(AppState State)
         {
-
+            base.Initialise(State);
         }
-        static void Update(Screen Display)
+        public override void Update(AppState State)
         {
-
+            base.Update(State);
         }
     }
 }

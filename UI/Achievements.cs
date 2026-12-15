@@ -8,13 +8,14 @@ namespace Daily_Quest
 {
     internal class Achievements : UiSource
     {
-        static void Initialise(Screen Display)
+        public Achievements(AppState State) { Initialise(State); Name = "Achievements"; }
+        public override void Initialise(AppState State)
         {
-
+            base.Initialise(State);
         }
-        static void Update(Screen Display)
+        public override void Update(AppState State)
         {
-
+            base.Update(State);
         }
     }
 }

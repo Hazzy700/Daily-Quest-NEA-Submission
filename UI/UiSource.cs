@@ -8,11 +8,21 @@ namespace Daily_Quest
 {
     internal class UiSource
     {
-        static void Initialise(Screen Display)
+        public UiSource() { }
+        public string Name = "Base";
+        public bool IsEnabled(AppState State)
         {
-
+            if (State.CurrentlyEnabledUI == this.Name)
+            {
+                return true;
+            }
+            return false;
         }
-        static void Update(Screen Display)
+        public virtual void Initialise(AppState State)
+        {
+            State.UiSources.Add(this);
+        }
+        public virtual void Update(AppState State)
         {
             
         }
