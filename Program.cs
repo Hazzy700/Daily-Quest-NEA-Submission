@@ -11,11 +11,11 @@ namespace Daily_Quest
     {
         static void Main(string[] args)
         {
+            Screen Display = new Screen();
             bool exit = false;
             while (!exit)
             {
                 Thread.Sleep(1000 / 60);
-                Screen Display = new Screen();
                 Display.WriteString("Hello World", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
                 Display.Update();
             }

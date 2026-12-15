@@ -118,7 +118,7 @@ namespace Daily_Quest
 
             for (int i = 0; i < ToWrite.Length; i++)
             {
-                WriteChar(ToWrite[i], x + i, y);
+                WriteChar(ToWrite[i], StartPositionX + i, y);
             }
         }
     }
