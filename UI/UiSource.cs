@@ -58,6 +58,8 @@ namespace Daily_Quest
                     }
                 }
 
+                
+
                 if (State.InputManager.IsPressed(ConsoleKey.Escape))
                 {
                     State.CurrentlyEnabledUI = "MainMenu";
@@ -79,9 +81,9 @@ namespace Daily_Quest
                     State.InputManager.Sink();
                 }
 
-                if (((char?)State.InputManager.LastKey).HasValue)
+                if (!State.InputManager.Sinked && State.InputManager.LastChar.HasValue && !char.IsControl(State.InputManager.LastChar.Value))
                 {
-                    Typed(State, (char)State.InputManager.LastKey);
+                    Typed(State, State.InputManager.LastChar.Value);
                     State.InputManager.Sink();
                 }
             }
@@ -96,6 +98,7 @@ namespace Daily_Quest
         }
         public virtual void SelectedChanged(AppState State)
         {
+            SelectedTextBox = null;
             for (int i = 0; i < TextBoxes.Count; i++)
             {
                 if (TextBoxes[i].SelectedIndex == Selected)

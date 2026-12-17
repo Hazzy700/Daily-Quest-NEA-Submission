@@ -11,14 +11,18 @@ namespace Daily_Quest
         public Input() { }
         public bool Sinked = false;
         public ConsoleKey? LastKey;
+        public char? LastChar;
         public void Update()
         {
             LastKey = null;
+            LastChar = null;
             Sinked = false;
 
             if (Console.KeyAvailable)
             {
-                LastKey = Console.ReadKey(true).Key;
+                ConsoleKeyInfo KeyInfo = Console.ReadKey(true);
+                LastKey = KeyInfo.Key;
+                LastChar = KeyInfo.KeyChar;
             }
         }
         public void Sink()

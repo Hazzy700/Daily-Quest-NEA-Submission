@@ -49,10 +49,15 @@ namespace Daily_Quest
             APText = apText;
         }
 
-        public void Render(AppState State)
+        public void Render(AppState State, UiSource Source)
         {
             string ThisContent = "| " + (Content.Length > 0 ? Content : BaseContent) + " |";    
-            string Bars = new string('-', ThisContent.Length + 4);
+            if (Source.Selected == SelectedIndex)
+            {
+                ThisContent = "| >> " + (Content.Length > 0 ? Content : BaseContent) + " << |";
+            }
+
+            string Bars = new string('-', ThisContent.Length);
 
             State.Display.WriteString(Bars, new ScreenPosition(Position.XOffset, Position.XScale, Position.YOffset - 1, Position.YScale), APText);
             State.Display.WriteString(ThisContent, new ScreenPosition(Position.XOffset, Position.XScale, Position.YOffset, Position.YScale), APText);

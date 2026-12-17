@@ -14,12 +14,33 @@ namespace Daily_Quest
     internal class HabitManagement : UiSource
     {
         public string HabitState = "Habit Menu";
-    
-        public HabitManagement(AppState State) { Initialise(State); Name = "HabitManagement"; MaxSelect = 4; }
+
+        TextBox NameBox;
+        TextBox DescriptionBox;
+        TextBox MaxCompletionBox;
+
+        public HabitManagement(AppState State) { 
+            Initialise(State); Name = "HabitManagement"; MaxSelect = 4;
+
+            // Text boxes
+            NameBox = new TextBox(0, new ScreenPosition(0, 0.5, -4, 0.33), AnchorPoint.Middle);
+            DescriptionBox = new TextBox(1, new ScreenPosition(0, 0.5, 0, 0.33), AnchorPoint.Middle);
+            MaxCompletionBox = new TextBox(2, new ScreenPosition(0, 0.5, 4, 0.33), AnchorPoint.Middle);
+
+            NameBox.BaseContent = "[Habit name]";
+            DescriptionBox.BaseContent = "[Habit description]";
+            MaxCompletionBox.BaseContent = "[Max completion]";
+
+            TextBoxes.Add(NameBox);
+            TextBoxes.Add(DescriptionBox);
+            TextBoxes.Add(MaxCompletionBox);
+            SelectedChanged(State);
+
+        }
         public override void Initialise(AppState State)
         {
             base.Initialise(State);
-        }
+        }       
         public void HabitMenu(AppState State)
         {
             this.MaxSelect = 4;
@@ -54,6 +75,10 @@ namespace Daily_Quest
                     );
 
             // Name, Description, Type, MaxCompletion, Difficulty, Time
+            NameBox.SelectedIndex = 0; NameBox.Render(State, this);
+            DescriptionBox.SelectedIndex = 1; DescriptionBox.Render(State, this);
+            MaxCompletionBox.SelectedIndex = 2; MaxCompletionBox.Render(State, this);
+
 
             State.Utility.Header(
                 State,
@@ -71,9 +96,7 @@ namespace Daily_Quest
                     AnchorPoint.Middle, AnchorPoint.Top
                     );
 
-            State.Display.WriteString(Selected != 0 ? "Add Habit" : ">> ADD HABIT <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
-            State.Display.WriteString(Selected != 1 ? "Remove Habit" : ">> REMOVE HABIT <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
-            State.Display.WriteString(Selected != 2 ? "View Habits" : ">> VIEW HABITS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
+            
 
             State.Utility.Header(
                 State,
@@ -91,9 +114,7 @@ namespace Daily_Quest
                     AnchorPoint.Middle, AnchorPoint.Top
                     );
 
-            State.Display.WriteString(Selected != 0 ? "Add Habit" : ">> ADD HABIT <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
-            State.Display.WriteString(Selected != 1 ? "Remove Habit" : ">> REMOVE HABIT <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
-            State.Display.WriteString(Selected != 2 ? "View Habits" : ">> VIEW HABITS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
+            
 
             State.Utility.Header(
                 State,
