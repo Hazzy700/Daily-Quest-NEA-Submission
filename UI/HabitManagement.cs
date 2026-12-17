@@ -4,51 +4,168 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+// Habit management UI source, allows the user to add, remove and view habits
+// Not the cleanest solution to habit management, but the fastest I could come up with for the time being
+// May change if given time, if not it works - so its stays
+// If it aint broke dont fix it
+
 namespace Daily_Quest
 {
     internal class HabitManagement : UiSource
     {
+        public string HabitState = "Habit Menu";
+    
         public HabitManagement(AppState State) { Initialise(State); Name = "HabitManagement"; MaxSelect = 4; }
         public override void Initialise(AppState State)
         {
             base.Initialise(State);
+        }
+        public void HabitMenu(AppState State)
+        {
+            this.MaxSelect = 4;
+
+            State.Utility.Header(
+                    State,
+                    "HABIT MANAGEMENT",
+                    new ScreenPosition(0, 0.5, 0, 0),
+                    AnchorPoint.Middle, AnchorPoint.Top
+                    );
+
+            State.Display.WriteString(Selected != 0 ? "Add Habit" : ">> ADD HABIT <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 1 ? "Remove Habit" : ">> REMOVE HABIT <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 2 ? "View Habits" : ">> VIEW HABITS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
+
+            State.Utility.Header(
+                State,
+                Selected != 3 ? "Back" : ">> BACK <<",
+                new ScreenPosition(0, 0.5, 0, 0),
+                AnchorPoint.Middle, AnchorPoint.Bottom
+                );
+        }
+        public void HabitAddition(AppState State)
+        {
+            this.MaxSelect = 7;
+
+            State.Utility.Header(
+                    State,
+                    "HABIT ADDITION",
+                    new ScreenPosition(0, 0.5, 0, 0),
+                    AnchorPoint.Middle, AnchorPoint.Top
+                    );
+
+            // Name, Description, Type, MaxCompletion, Difficulty, Time
+
+            State.Utility.Header(
+                State,
+                Selected != 6 ? "Back" : ">> BACK <<",
+                new ScreenPosition(0, 0.5, 0, 0),
+                AnchorPoint.Middle, AnchorPoint.Bottom
+                );
+        }
+        public void HabitRemoval(AppState State)
+        {
+            State.Utility.Header(
+                    State,
+                    "HABIT REMOVAL",
+                    new ScreenPosition(0, 0.5, 0, 0),
+                    AnchorPoint.Middle, AnchorPoint.Top
+                    );
+
+            State.Display.WriteString(Selected != 0 ? "Add Habit" : ">> ADD HABIT <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 1 ? "Remove Habit" : ">> REMOVE HABIT <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 2 ? "View Habits" : ">> VIEW HABITS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
+
+            State.Utility.Header(
+                State,
+                Selected != 3 ? "Back" : ">> BACK <<",
+                new ScreenPosition(0, 0.5, 0, 0),
+                AnchorPoint.Middle, AnchorPoint.Bottom
+                );
+        }
+        public void HabitView(AppState State)
+        {
+            State.Utility.Header(
+                    State,
+                    "HABIT VIEW",
+                    new ScreenPosition(0, 0.5, 0, 0),
+                    AnchorPoint.Middle, AnchorPoint.Top
+                    );
+
+            State.Display.WriteString(Selected != 0 ? "Add Habit" : ">> ADD HABIT <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 1 ? "Remove Habit" : ">> REMOVE HABIT <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 2 ? "View Habits" : ">> VIEW HABITS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
+
+            State.Utility.Header(
+                State,
+                Selected != 3 ? "Back" : ">> BACK <<",
+                new ScreenPosition(0, 0.5, 0, 0),
+                AnchorPoint.Middle, AnchorPoint.Bottom
+                );
         }
         public override void Update(AppState State)
         {
             base.Update(State);
             if (base.IsEnabled(State))
             {
-                State.Utility.Header(
-                    State, 
-                    "HABIT MANAGEMENT", 
-                    new ScreenPosition(0, 0.5, 0, 0), 
-                    AnchorPoint.Middle, AnchorPoint.Top
-                    );
 
-                State.Display.WriteString(Selected != 0 ? "Add Habit" : ">> ADD HABIT <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
-                State.Display.WriteString(Selected != 1 ? "Remove Habit" : ">> REMOVE HABIT <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
-                State.Display.WriteString(Selected != 2 ? "View Habits" : ">> VIEW HABITS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
+                // Main State
+                if (this.HabitState == "Habit Menu")
+                {
+                    HabitMenu(State);
+                }
 
-                State.Utility.Header(
-                    State,
-                    Selected != 3 ? "Back" : ">> BACK <<",
-                    new ScreenPosition(0, 0.5, 0, 0),
-                    AnchorPoint.Middle, AnchorPoint.Bottom
-                    );
+                // Main State
+                if (this.HabitState == "Habit Addition")
+                {
+                    HabitAddition(State);
+                }
+
+                // Main State
+                if (this.HabitState == "Habit Removal")
+                {
+                    //HabitRemoval(State);
+                }
+
+                // Main State
+                if (this.HabitState == "Habit View")
+                {
+                    //HabitView(State);
+                }
+
             }
 
         }
         public override void Select(AppState State)
         {
             base.Select(State);
-            if (Selected == 0)
+            if (this.HabitState == "Habit Menu")
             {
-                
+                if (Selected == 0)
+                {
+                    this.HabitState = "Habit Addition";
+                }
+                if (Selected == 1)
+                {
+                    this.HabitState = "Habit Removal";
+                }
+                if (Selected == 2)
+                {
+                    this.HabitState = "Habit View";
+                }
+                if (Selected == 3)
+                {
+                    State.CurrentlyEnabledUI = "MainMenu";
+                }
             }
-            if (Selected == 3)
+
+            if (this.HabitState == "Habit Addition")
             {
-                State.CurrentlyEnabledUI = "MainMenu";
+                if (Selected == 6)
+                {
+                    this.HabitState = "Habit Menu";
+                }
             }
+
         }
     }
 }

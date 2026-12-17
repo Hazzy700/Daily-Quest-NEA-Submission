@@ -17,6 +17,9 @@ namespace Daily_Quest
         public bool Enabled = false;
         public bool ResetsSelected = false;
 
+        public List<TextBox> TextBoxes = new List<TextBox>();
+        public TextBox SelectedTextBox;
+
         public bool IsEnabled(AppState State)
         {
             if (State.CurrentlyEnabledUI == this.Name)
@@ -45,13 +48,20 @@ namespace Daily_Quest
                 {
                     if (State.InputManager.IsPressed(ConsoleKey.DownArrow))
                     {
-                        Selected += 1;
+                        Selected = (Selected + 1) % MaxSelect;
+                        SelectedChanged(State);
                     }
                     if (State.InputManager.IsPressed(ConsoleKey.UpArrow))
                     {
-                        Selected -= 1;
+                        Selected = (Selected - 1 + MaxSelect) % MaxSelect;  
+                        SelectedChanged(State);
                     }
-                    Selected %= MaxSelect;
+                }
+
+                if (State.InputManager.IsPressed(ConsoleKey.Escape))
+                {
+                    State.CurrentlyEnabledUI = "MainMenu";
+                    State.InputManager.Sink();
                 }
 
                 if (State.InputManager.IsPressed(ConsoleKey.Enter))
@@ -59,7 +69,41 @@ namespace Daily_Quest
                     Select(State);
                     State.InputManager.Sink();
                 }
+
+                if (State.InputManager.IsPressed(ConsoleKey.Backspace))
+                {
+                    if (SelectedTextBox != null)
+                    {
+                        SelectedTextBox.Backspace();
+                    }
+                    State.InputManager.Sink();
+                }
+
+                if (((char?)State.InputManager.LastKey).HasValue)
+                {
+                    Typed(State, (char)State.InputManager.LastKey);
+                    State.InputManager.Sink();
+                }
             }
+        }
+        public virtual void Typed(AppState State, char Input)
+        {
+            if (SelectedTextBox != null)
+            {
+                SelectedTextBox.Write(Input);
+            }
+            return;
+        }
+        public virtual void SelectedChanged(AppState State)
+        {
+            for (int i = 0; i < TextBoxes.Count; i++)
+            {
+                if (TextBoxes[i].SelectedIndex == Selected)
+                {
+                    SelectedTextBox = TextBoxes[i];
+                }
+            }
+            return;
         }
         public virtual void Select(AppState State)
         {
