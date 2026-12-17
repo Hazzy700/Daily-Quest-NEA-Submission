@@ -34,7 +34,7 @@ namespace Daily_Quest
             State.UiSources = Sources;
             State.InputManager = InputManager;
             State.Exit = false;
-
+            
             // Sources
             MainMenu mainMenu = new MainMenu(State);
             HabitManagement habitManagement = new HabitManagement(State);

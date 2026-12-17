@@ -43,7 +43,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="OtherTypes\SavedData.cs" />
+    <Compile Include="Data.cs" />
+    <Compile Include="Habit.cs" />
     <Compile Include="OtherTypes\ScreenPosition.cs" />
     <Compile Include="UI\Achievements.cs" />
     <Compile Include="UI\Statistics.cs" />
@@ -58,6 +59,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="SavedData.json" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
