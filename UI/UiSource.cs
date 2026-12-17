@@ -14,11 +14,22 @@ namespace Daily_Quest
         public int Selected = 0;
         public int MaxSelect = 0;
 
+        public bool Enabled = false;
+        public bool ResetsSelected = false;
+
         public bool IsEnabled(AppState State)
         {
             if (State.CurrentlyEnabledUI == this.Name)
             {
+                if (!Enabled)
+                {
+                    OnEnabled(State);
+                }
                 return true;
+            }
+            if (Enabled)
+            {
+                OnDisabled(State);
             }
             return false;
         }
@@ -32,25 +43,37 @@ namespace Daily_Quest
             {
                 if (MaxSelect > 0)
                 {
-                    if (State.InputManager.LastKey == ConsoleKey.DownArrow)
+                    if (State.InputManager.IsPressed(ConsoleKey.DownArrow))
                     {
                         Selected += 1;
                     }
-                    if (State.InputManager.LastKey == ConsoleKey.UpArrow)
+                    if (State.InputManager.IsPressed(ConsoleKey.UpArrow))
                     {
                         Selected -= 1;
                     }
                     Selected %= MaxSelect;
                 }
 
-                if (State.InputManager.LastKey == ConsoleKey.Enter)
+                if (State.InputManager.IsPressed(ConsoleKey.Enter))
                 {
                     Select(State);
+                    State.InputManager.Sink();
                 }
             }
         }
         public virtual void Select(AppState State)
         {
+            return;
+        }
+
+        public virtual void OnEnabled(AppState State)
+        {
+            Enabled = true;
+            return;
+        }
+        public virtual void OnDisabled(AppState State)
+        {
+            Enabled = false;
             return;
         }
     }

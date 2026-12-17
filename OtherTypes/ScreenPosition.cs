@@ -8,8 +8,8 @@ namespace Daily_Quest
 {
     internal class ScreenPosition
     {
-        int XOffset, YOffset;
-        double XScale, YScale;
+        public int XOffset, YOffset;
+        public double XScale, YScale;
 
         public ScreenPosition(int xOffset, double xScale, int yOffset, double yScale)
         {

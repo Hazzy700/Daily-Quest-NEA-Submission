@@ -11,6 +11,9 @@ namespace Daily_Quest
         Left = 0,
         Middle = 1,
         Right = 2,
+
+        Top = 3,
+        Bottom = 4,
     }
     internal class Screen
     {

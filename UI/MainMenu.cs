@@ -19,9 +19,7 @@ namespace Daily_Quest
             if (base.IsEnabled(State))
             {
                 // Top
-                State.Display.WriteString("=============", new ScreenPosition(0,0.5,1,0), AnchorPoint.Middle);
-                State.Display.WriteString("MAIN MENU", new ScreenPosition(0, 0.5, 2, 0), AnchorPoint.Middle);
-                State.Display.WriteString("=============", new ScreenPosition(0, 0.5, 3, 0), AnchorPoint.Middle);
+                State.Utility.Header(State, "MAIN MENU", new ScreenPosition(0, 0.5, 0, 0), AnchorPoint.Middle, AnchorPoint.Top);
 
                 // Middle
                 State.Display.WriteString(Selected != 0 ? "Habits" : ">> HABITS <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
@@ -29,14 +27,16 @@ namespace Daily_Quest
                 State.Display.WriteString(Selected != 2 ? "Achievements" : ">> ACHIEVEMENTS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);
 
                 // Bottom
-                State.Display.WriteString("=============", new ScreenPosition(0, 0.5, -3, 1), AnchorPoint.Middle);
-                State.Display.WriteString(Selected != 3 ? "Exit" : ">> EXIT <<", new ScreenPosition(0, 0.5, -2, 1), AnchorPoint.Middle);
-                State.Display.WriteString("=============", new ScreenPosition(0, 0.5, -1, 1), AnchorPoint.Middle);
+                State.Utility.Header(State, Selected != 3 ? "Exit" : ">> EXIT <<", new ScreenPosition(0, 0.5, 0, 0), AnchorPoint.Middle, AnchorPoint.Bottom);
             }
         }
         public override void Select(AppState State)
         {
             base.Select(State);
+            if (Selected == 0)
+            {
+                State.CurrentlyEnabledUI = "HabitManagement";
+            }
             if (Selected == 3)
             {
                 State.Exit = true;

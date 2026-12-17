@@ -15,6 +15,7 @@ namespace Daily_Quest
         public Screen Display;
         public Input InputManager;
         public bool Exit;
+        public WritingUtility Utility;
     }
     internal class Program
     {
@@ -28,6 +29,7 @@ namespace Daily_Quest
             AppState State = new AppState();
             State.CurrentlyEnabledUI = "MainMenu";
             State.Data = new SavedData();
+            State.Utility = new WritingUtility();
             State.Display = Display;
             State.UiSources = Sources;
             State.InputManager = InputManager;
