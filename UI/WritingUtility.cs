@@ -87,61 +87,156 @@ namespace Daily_Quest
         }
     }
 
+    enum ScrollType
+    {
+        Choices = 0,
+        Amount = 1,
+        Habit = 2,
+    }
+
     internal class ScrollSelection
     {
         public int SelectionPosition;
         public string[] Selections;
+        public int Max;
+        public Habit AssociatedHabit;
         public int SelectedIndex;
         public ScreenPosition Position;
         public AnchorPoint APText;
-        public ScrollSelection(int index, ScreenPosition Pos, AnchorPoint apText, string[] selections)
+        public ScrollType Type;
+        public ScrollSelection(int index, ScreenPosition Pos, AnchorPoint apText, string[] selections, ScrollType type = ScrollType.Choices)
         {
             SelectedIndex = index;
             Position = Pos;
             APText = apText;
+            Type = type;
 
             SelectionPosition = 0;
             Selections = selections;
         }
+        public ScrollSelection(int index, ScreenPosition Pos, AnchorPoint apText, int max, ScrollType type = ScrollType.Amount)
+        {
+            SelectedIndex = index;
+            Position = Pos;
+            APText = apText;
+            Type = type;
+
+            SelectionPosition = 0;
+            Max = max;
+        }
+
+        public ScrollSelection(int index, ScreenPosition Pos, AnchorPoint apText, Habit associatedHabit, ScrollType type = ScrollType.Habit)
+        {
+            SelectedIndex = index;
+            Position = Pos;
+            APText = apText;
+            Type = type;
+
+            SelectionPosition = 0;
+            AssociatedHabit = associatedHabit;
+        }
 
         public void Render(AppState State, UiSource Source)
         {
-            string Middle = GetSelection();
+            if (Type == ScrollType.Choices)
+            {
+                string Middle = GetSelection();
 
-            Select(-1); string Left = GetSelection();
-            Select(2); string Right = GetSelection();
+                Select(-1); string Left = GetSelection();
+                Select(2); string Right = GetSelection();
 
-            Select(-1);
+                Select(-1);
 
-            string Prefix = Left + (Source.Selected == SelectedIndex ? " <<  " : "   ");
-            string Suffix = (Source.Selected == SelectedIndex ? "  >> " : "   ") + Right;
-            string Content = Prefix + Middle + Suffix;
+                string Prefix = Left + (Source.Selected == SelectedIndex ? " <<  " : "   ");
+                string Suffix = (Source.Selected == SelectedIndex ? "  >> " : "   ") + Right;
+                string Content = Prefix + Middle + Suffix;
 
-            (int CenterX, _) = Position.Derive(State.Display);
-            int ContentStartX = CenterX - Prefix.Length - Middle.Length / 2;
+                (int CenterX, _) = Position.Derive(State.Display);
+                int ContentStartX = CenterX - Prefix.Length - Middle.Length / 2;
 
-            State.Display.WriteString(
-                Content,
-                new ScreenPosition(ContentStartX, 0, Position.YOffset, Position.YScale),
-                AnchorPoint.Left
-                );
+                State.Display.WriteString(
+                    Content,
+                    new ScreenPosition(ContentStartX, 0, Position.YOffset, Position.YScale),
+                    AnchorPoint.Left
+                    );
 
-            string Underline = new string('-', Middle.Length + 2);
-            int UnderlineStartX = CenterX - Underline.Length / 2;
+                string Underline = new string('-', Middle.Length + 2);
+                int UnderlineStartX = CenterX - Underline.Length / 2;
 
-            State.Display.WriteString(
-                Underline,
-                new ScreenPosition(UnderlineStartX, 0, Position.YOffset + 1, Position.YScale),
-                AnchorPoint.Left
-                );
+                State.Display.WriteString(
+                    Underline,
+                    new ScreenPosition(UnderlineStartX, 0, Position.YOffset + 1, Position.YScale),
+                    AnchorPoint.Left
+                    );
+            }
+            else if (Type == ScrollType.Habit)
+            {
+                int Progress = this.AssociatedHabit.GetProgress();
+                double DecimalProgress = (double)Progress / AssociatedHabit.MaxCompletion;
+                int PercentProgress = (int)(DecimalProgress * 100);
+
+                string Top = AssociatedHabit.Name 
+                    + " (" + Progress + "/" + AssociatedHabit.MaxCompletion + " - " + PercentProgress + "%)"
+                    + "  -  "
+                    + (AssociatedHabit.GetFormattedTimeLeft().Item1 == TimeType.Days ? AssociatedHabit.GetFormattedTimeLeft().Item2 + " Days" : AssociatedHabit.GetFormattedTimeLeft().Item2 + " Hrs")
+                    + "  -  " 
+                    + (AssociatedHabit.Difficulty == HabitDifficultyIndex.Easy ? "Easy" : AssociatedHabit.Difficulty == HabitDifficultyIndex.Medium ? "Medium" : "Hard")
+                    + "  -  "
+                    + (AssociatedHabit.Time == HabitTime.Daily ? "Daily" : AssociatedHabit.Time == HabitTime.Weekly ? "Weekly" : "Monthly");
+                string Middle = (Source.Selected == SelectedIndex ? " << " : "") + "|" + new string('=', PercentProgress / 2) + new string('-', 50 - PercentProgress / 2) + "|" + (Source.Selected == SelectedIndex ? " >> " : "");
+                string Bottom = AssociatedHabit.Description;
+
+                State.Display.WriteString(
+                    Top,
+                    new ScreenPosition(Position.XOffset, Position.XScale, Position.YOffset, Position.YScale),
+                    AnchorPoint.Middle
+                    );
+
+                State.Display.WriteString(
+                    Middle,
+                    new ScreenPosition(Position.XOffset, Position.XScale, Position.YOffset + 1, Position.YScale),
+                    AnchorPoint.Middle
+                    );
+
+                State.Display.WriteString(
+                    Bottom,
+                    new ScreenPosition(Position.XOffset, Position.XScale, Position.YOffset + 2, Position.YScale),
+                    AnchorPoint.Middle
+                    );
+
+            }
+            
         }
         public void Select(int direction)
         {
-            SelectionPosition += (Selections.Length + direction);
-            SelectionPosition %= Selections.Length;
+            if (Type == ScrollType.Amount) 
+            {
+                SelectionPosition += direction;
+                if (SelectionPosition < 0) { SelectionPosition = 0; }
+
+                if (SelectionPosition >= Max) { SelectionPosition = Max; }
+
+            }
+
+            if (Type == ScrollType.Habit)
+            {
+                AssociatedHabit.AddProgress(direction);
+            }
+
+            if (Type == ScrollType.Choices)
+            {
+
+                SelectionPosition += (Selections.Length + direction);
+                SelectionPosition %= Selections.Length;
+            }
         }
         public string GetSelection()
         {
+            if (Type == ScrollType.Amount || Type == ScrollType.Habit)
+            {
+                return SelectionPosition.ToString();
+            }
+
             return Selections[SelectionPosition];
         }
     }

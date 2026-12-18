@@ -147,6 +147,7 @@ namespace Daily_Quest
         }
         public void HabitView(AppState State)
         {
+            this.MaxSelect = State.Data.Habits.Count + 1;
             State.Utility.Header(
                     State,
                     "HABIT VIEW",
@@ -154,11 +155,30 @@ namespace Daily_Quest
                     AnchorPoint.Middle, AnchorPoint.Top
                     );
 
-            
+            // Clean up last frames habits
+
+            for (int i = ScrollSelections.Count - 1; i >= 0; i--)
+            {
+                if (ScrollSelections[i].Type == ScrollType.Habit)
+                {
+                    ScrollSelections.RemoveAt(i);
+                }
+            }
+
+            // Add current habits
+
+            for (int i = 0; i < State.Data.Habits.Count; i++)
+            {
+                Habit CurrentHabit = State.Data.Habits[i];
+                ScrollSelection HabitScroll = new ScrollSelection(i, new ScreenPosition(0, 0.5, -3 + i * 4, 0.33), AnchorPoint.Middle, CurrentHabit, ScrollType.Habit);
+                ScrollSelections.Add(HabitScroll);
+
+                HabitScroll.Render(State, this);
+            }
 
             State.Utility.Header(
                 State,
-                Selected != 3 ? "Back" : ">> BACK <<",
+                Selected != MaxSelect - 1 ? "Back" : ">> BACK <<",
                 new ScreenPosition(0, 0.5, 0, 0),
                 AnchorPoint.Middle, AnchorPoint.Bottom
                 );
@@ -184,13 +204,13 @@ namespace Daily_Quest
                 // Main State
                 if (this.HabitState == "Habit Removal")
                 {
-                    //HabitRemoval(State);
+                    HabitRemoval(State);
                 }
 
                 // Main State
                 if (this.HabitState == "Habit View")
                 {
-                    //HabitView(State);
+                    HabitView(State);
                 }
 
             }
@@ -233,7 +253,6 @@ namespace Daily_Quest
                     // Create habit
                     string Name = NameBox.Content;
                     string Description = DescriptionBox.Content;
-                    int MaxCompletion = int.Parse(MaxCompletionBox.Content);
 
                     HabitType Type;
                     HabitDifficultyIndex Difficulty;
@@ -274,7 +293,9 @@ namespace Daily_Quest
                         Time = HabitTime.Monthly;
                     }
 
-                    Habit NewHabit = new Habit(Name, Description, MaxCompletion, new int[] { 0 }, Difficulty, Time, Type);
+                    int MaxCompletion = Type == HabitType.NumberProgress ? int.Parse(MaxCompletionBox.Content) : 1;
+
+                    Habit NewHabit = new Habit(Name, Description, MaxCompletion, 0, Difficulty, Time, Type);
                     NewHabit.Register(State);
 
                     // Reset that menu

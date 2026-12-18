@@ -9,11 +9,11 @@ namespace Daily_Quest
 
     internal class SavedData
     {
-        List<Habit> Habits;
-        List<Habit> CompletedHabits;
-        int DailyStreak;
-        int Points;
-        int HabitIndex;
+        public List<Habit> Habits;
+        public List<Habit> CompletedHabits;
+        public int DailyStreak;
+        public int Points;
+        public int HabitIndex;
 
         public SavedData()
         {
