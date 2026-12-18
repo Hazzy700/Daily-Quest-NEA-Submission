@@ -42,9 +42,9 @@ namespace Daily_Quest
             TextBoxes.Add(MaxCompletionBox);
 
             // Selection Boxes
-            TypeSelection = new ScrollSelection(0, new ScreenPosition(0, 0.5, -5, 0.66), AnchorPoint.Middle, new string[] { "Amount", "Completion" });
-            DifficultySelection = new ScrollSelection(1, new ScreenPosition(0, 0.5, -2, 0.66), AnchorPoint.Middle, new string[] { "Easy", "Medium", "Hard" });
-            TimeSelection = new ScrollSelection(2, new ScreenPosition(0, 0.5, 1, 0.66), AnchorPoint.Middle, new string[] { "Daily", "Weekly", "Monthly" });
+            TypeSelection = new ScrollSelection(0, new ScreenPosition(0, 0.5, -3, 0.66), AnchorPoint.Middle, new string[] { "Amount", "Completion" });
+            DifficultySelection = new ScrollSelection(1, new ScreenPosition(0, 0.5, 0, 0.66), AnchorPoint.Middle, new string[] { "Easy", "Medium", "Hard" });
+            TimeSelection = new ScrollSelection(2, new ScreenPosition(0, 0.5, 3, 0.66), AnchorPoint.Middle, new string[] { "Daily", "Weekly", "Monthly" });
 
             ScrollSelections.Add(TypeSelection);
             ScrollSelections.Add(DifficultySelection);
@@ -90,6 +90,25 @@ namespace Daily_Quest
                     AnchorPoint.Middle, AnchorPoint.Top
                     );
 
+            if (TypeSelection.GetSelection() == "Completion")
+            {
+                MaxCompletionBox.Content = "1 - Forced by Type ";
+            }
+            else if (MaxCompletionBox.Content == "1 - Forced by Type ")
+            {
+                MaxCompletionBox.Content = "";
+            }
+
+            // Find and remove all text in max completion box for validation (backward, such that it removes without affecting other ids next)
+            for (int i = MaxCompletionBox.Content.Length - 1; i >= 0; i--)
+            {
+                if (!char.IsDigit(MaxCompletionBox.Content[i]))
+                {
+                    MaxCompletionBox.Content = MaxCompletionBox.Content.Remove(i, 1);
+                    break;
+                }
+            }
+
             // Name, Description, Type, MaxCompletion, Difficulty, Time, Confirmation
             NameBox.SelectedIndex = 0; NameBox.Render(State, this);
             DescriptionBox.SelectedIndex = 1; DescriptionBox.Render(State, this);
@@ -99,7 +118,7 @@ namespace Daily_Quest
             DifficultySelection.SelectedIndex = 4; DifficultySelection.Render(State, this);
             TimeSelection.SelectedIndex = 5; TimeSelection.Render(State, this);
 
-            State.Display.WriteString(Selected != 6 ? "Create" : ">> CREATE <<", new ScreenPosition(0, 0.5, -4, 1), AnchorPoint.Middle);
+            State.Display.WriteString(Selected != 6 ? "Create" : ">> CREATE <<", new ScreenPosition(0, 0.5, -5, 1), AnchorPoint.Middle);
 
             State.Utility.Header(
                 State,
@@ -209,7 +228,65 @@ namespace Daily_Quest
 
             if (this.HabitState == "Habit Addition")
             {
-                
+                if (Selected == 6)
+                {
+                    // Create habit
+                    string Name = NameBox.Content;
+                    string Description = DescriptionBox.Content;
+                    int MaxCompletion = int.Parse(MaxCompletionBox.Content);
+
+                    HabitType Type;
+                    HabitDifficultyIndex Difficulty;
+                    HabitTime Time;
+
+                    if (TypeSelection.GetSelection() == "Amount")
+                    {
+                        Type = HabitType.NumberProgress;
+                    }
+                    else
+                    {
+                        Type = HabitType.Completed;
+                    }
+
+                    if (DifficultySelection.GetSelection() == "Easy")
+                    {
+                        Difficulty = HabitDifficultyIndex.Easy;
+                    }
+                    else if (DifficultySelection.GetSelection() == "Medium")
+                    {
+                        Difficulty = HabitDifficultyIndex.Medium;
+                    }
+                    else
+                    {
+                        Difficulty = HabitDifficultyIndex.Hard;
+                    }
+
+                    if (TimeSelection.GetSelection() == "Daily")
+                    {
+                        Time = HabitTime.Daily;
+                    }
+                    else if (TimeSelection.GetSelection() == "Weekly")
+                    {
+                        Time = HabitTime.Weekly;
+                    }
+                    else
+                    {
+                        Time = HabitTime.Monthly;
+                    }
+
+                    Habit NewHabit = new Habit(Name, Description, MaxCompletion, new int[] { 0 }, Difficulty, Time, Type);
+                    NewHabit.Register(State);
+
+                    // Reset that menu
+                    NameBox.Content = "";
+                    DescriptionBox.Content = "";
+                    MaxCompletionBox.Content = "";
+                    TypeSelection.SelectionPosition = 0;
+                    DifficultySelection.SelectionPosition = 0;
+                    TimeSelection.SelectionPosition = 0;
+
+                    this.HabitState = "Habit Menu";
+                }
             }
 
         }
