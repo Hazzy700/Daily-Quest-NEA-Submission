@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 // Habit management UI source, allows the user to add, remove and view habits
-// Not the cleanest solution to habit management, but the fastest I could come up with for the time being
+// Not the cleanest solution to habit management, but the one I could come up with fastest for the time being
 // May change if given time, if not it works - so its stays
 // If it aint broke dont fix it
 
@@ -19,9 +19,15 @@ namespace Daily_Quest
         TextBox DescriptionBox;
         TextBox MaxCompletionBox;
 
+        ScrollSelection TypeSelection;
+        ScrollSelection DifficultySelection; 
+        ScrollSelection TimeSelection;
+
         public HabitManagement(AppState State) { 
             Initialise(State); Name = "HabitManagement"; MaxSelect = 4;
 
+            // // ADDITION
+            
             // Text boxes
             NameBox = new TextBox(0, new ScreenPosition(0, 0.5, -4, 0.33), AnchorPoint.Middle);
             DescriptionBox = new TextBox(1, new ScreenPosition(0, 0.5, 0, 0.33), AnchorPoint.Middle);
@@ -34,6 +40,16 @@ namespace Daily_Quest
             TextBoxes.Add(NameBox);
             TextBoxes.Add(DescriptionBox);
             TextBoxes.Add(MaxCompletionBox);
+
+            // Selection Boxes
+            TypeSelection = new ScrollSelection(0, new ScreenPosition(0, 0.5, -5, 0.66), AnchorPoint.Middle, new string[] { "Amount", "Completion" });
+            DifficultySelection = new ScrollSelection(1, new ScreenPosition(0, 0.5, -2, 0.66), AnchorPoint.Middle, new string[] { "Easy", "Medium", "Hard" });
+            TimeSelection = new ScrollSelection(2, new ScreenPosition(0, 0.5, 1, 0.66), AnchorPoint.Middle, new string[] { "Daily", "Weekly", "Monthly" });
+
+            ScrollSelections.Add(TypeSelection);
+            ScrollSelections.Add(DifficultySelection);
+            ScrollSelections.Add(TimeSelection);
+
             SelectedChanged(State);
 
         }
@@ -65,7 +81,7 @@ namespace Daily_Quest
         }
         public void HabitAddition(AppState State)
         {
-            this.MaxSelect = 7;
+            this.MaxSelect = 8;
 
             State.Utility.Header(
                     State,
@@ -74,15 +90,20 @@ namespace Daily_Quest
                     AnchorPoint.Middle, AnchorPoint.Top
                     );
 
-            // Name, Description, Type, MaxCompletion, Difficulty, Time
+            // Name, Description, Type, MaxCompletion, Difficulty, Time, Confirmation
             NameBox.SelectedIndex = 0; NameBox.Render(State, this);
             DescriptionBox.SelectedIndex = 1; DescriptionBox.Render(State, this);
             MaxCompletionBox.SelectedIndex = 2; MaxCompletionBox.Render(State, this);
 
+            TypeSelection.SelectedIndex = 3; TypeSelection.Render(State, this);
+            DifficultySelection.SelectedIndex = 4; DifficultySelection.Render(State, this);
+            TimeSelection.SelectedIndex = 5; TimeSelection.Render(State, this);
+
+            State.Display.WriteString(Selected != 6 ? "Create" : ">> CREATE <<", new ScreenPosition(0, 0.5, -4, 1), AnchorPoint.Middle);
 
             State.Utility.Header(
                 State,
-                Selected != 6 ? "Back" : ">> BACK <<",
+                Selected != 7 ? "Back" : ">> BACK <<",
                 new ScreenPosition(0, 0.5, 0, 0),
                 AnchorPoint.Middle, AnchorPoint.Bottom
                 );
@@ -178,13 +199,17 @@ namespace Daily_Quest
                     State.CurrentlyEnabledUI = "MainMenu";
                 }
             }
-
-            if (this.HabitState == "Habit Addition")
+            else
             {
-                if (Selected == 6)
+                if (Selected == this.MaxSelect - 1)
                 {
                     this.HabitState = "Habit Menu";
                 }
+            }
+
+            if (this.HabitState == "Habit Addition")
+            {
+                
             }
 
         }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Remoting.Contexts;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -83,6 +84,65 @@ namespace Daily_Quest
             {
                 Content = Content.Substring(0, Content.Length - 1);
             }
+        }
+    }
+
+    internal class ScrollSelection
+    {
+        public int SelectionPosition;
+        public string[] Selections;
+        public int SelectedIndex;
+        public ScreenPosition Position;
+        public AnchorPoint APText;
+        public ScrollSelection(int index, ScreenPosition Pos, AnchorPoint apText, string[] selections)
+        {
+            SelectedIndex = index;
+            Position = Pos;
+            APText = apText;
+
+            SelectionPosition = 0;
+            Selections = selections;
+        }
+
+        public void Render(AppState State, UiSource Source)
+        {
+            string Middle = GetSelection();
+
+            Select(-1); string Left = GetSelection();
+            Select(2); string Right = GetSelection();
+
+            Select(-1);
+
+            string Prefix = Left + (Source.Selected == SelectedIndex ? " <<  " : "   ");
+            string Suffix = (Source.Selected == SelectedIndex ? "  >> " : "   ") + Right;
+            string Content = Prefix + Middle + Suffix;
+
+            (int CenterX, _) = Position.Derive(State.Display);
+            int ContentStartX = CenterX - Prefix.Length - Middle.Length / 2;
+
+            State.Display.WriteString(
+                Content,
+                new ScreenPosition(ContentStartX, 0, Position.YOffset, Position.YScale),
+                AnchorPoint.Left
+                );
+
+            string Underline = new string('-', Middle.Length + 2);
+            int UnderlineStartX = CenterX - Underline.Length / 2;
+
+            State.Display.WriteString(
+                Underline,
+                new ScreenPosition(UnderlineStartX, 0, Position.YOffset + 1, Position.YScale),
+                AnchorPoint.Left
+                );
+        }
+        public void Select(int direction)
+        {
+            SelectionPosition += (Selections.Length + direction);
+            SelectionPosition %= Selections.Length;
+        }
+        public string GetSelection()
+        {
+            return Selections[SelectionPosition];
         }
     }
 }

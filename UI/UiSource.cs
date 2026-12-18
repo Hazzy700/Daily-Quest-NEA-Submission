@@ -20,6 +20,9 @@ namespace Daily_Quest
         public List<TextBox> TextBoxes = new List<TextBox>();
         public TextBox SelectedTextBox;
 
+        public List<ScrollSelection> ScrollSelections = new List<ScrollSelection>();
+        public ScrollSelection SelectedScrollSelection;
+
         public bool IsEnabled(AppState State)
         {
             if (State.CurrentlyEnabledUI == this.Name)
@@ -58,7 +61,17 @@ namespace Daily_Quest
                     }
                 }
 
-                
+                if (SelectedScrollSelection != null)
+                {
+                    if (State.InputManager.IsPressed(ConsoleKey.RightArrow))
+                    {
+                        SelectedScrollSelection.Select(1);
+                    }
+                    if (State.InputManager.IsPressed(ConsoleKey.LeftArrow))
+                    {
+                        SelectedScrollSelection.Select(-1);
+                    }
+                }
 
                 if (State.InputManager.IsPressed(ConsoleKey.Escape))
                 {
@@ -86,6 +99,7 @@ namespace Daily_Quest
                     Typed(State, State.InputManager.LastChar.Value);
                     State.InputManager.Sink();
                 }
+                
             }
         }
         public virtual void Typed(AppState State, char Input)
@@ -104,6 +118,15 @@ namespace Daily_Quest
                 if (TextBoxes[i].SelectedIndex == Selected)
                 {
                     SelectedTextBox = TextBoxes[i];
+                }
+            }
+
+            SelectedScrollSelection = null;
+            for (int i = 0; i < ScrollSelections.Count; i++)
+            {
+                if (ScrollSelections[i].SelectedIndex == Selected)
+                {
+                    SelectedScrollSelection = ScrollSelections[i];
                 }
             }
             return;
