@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Threading;
+using System.Diagnostics;
 
 namespace Daily_Quest
 {
@@ -42,6 +43,7 @@ namespace Daily_Quest
             Statistics statistics = new Statistics(State);
 
             // Main
+            Stopwatch saveTimer = Stopwatch.StartNew();
             while (!State.Exit)
             {
                 Thread.Sleep(1000 / 60);
@@ -52,7 +54,15 @@ namespace Daily_Quest
                     source.Update(State);
                 }
                 Display.Update();
+
+                if (saveTimer.Elapsed >= TimeSpan.FromSeconds(1))
+                {
+                    State.Data.Save();
+                    saveTimer.Restart();
+                }
             }
+
+            State.Data.Save();
         }
     }
 }

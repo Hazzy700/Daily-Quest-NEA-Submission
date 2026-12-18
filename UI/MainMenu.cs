@@ -22,6 +22,8 @@ namespace Daily_Quest
                 State.Utility.Header(State, "MAIN MENU", new ScreenPosition(0, 0.5, 0, 0), AnchorPoint.Middle, AnchorPoint.Top);
 
                 // Middle
+                State.Display.WriteString("Points: " + State.Data.Points, new ScreenPosition(0, 0.5, -5, 0.5), AnchorPoint.Middle);
+
                 State.Display.WriteString(Selected != 0 ? "Habits" : ">> HABITS <<", new ScreenPosition(0, 0.5, -2, 0.5), AnchorPoint.Middle);
                 State.Display.WriteString(Selected != 1 ? "Statistics" : ">> STATISTICS <<", new ScreenPosition(0, 0.5, 0, 0.5), AnchorPoint.Middle);
                 State.Display.WriteString(Selected != 2 ? "Achievements" : ">> ACHIEVEMENTS <<", new ScreenPosition(0, 0.5, 2, 0.5), AnchorPoint.Middle);

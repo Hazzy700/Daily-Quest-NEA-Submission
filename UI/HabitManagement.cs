@@ -22,6 +22,7 @@ namespace Daily_Quest
         ScrollSelection TypeSelection;
         ScrollSelection DifficultySelection; 
         ScrollSelection TimeSelection;
+        int? HabitPendingDeleteIndex;
 
         public HabitManagement(AppState State) { 
             Initialise(State); Name = "HabitManagement"; MaxSelect = 4;
@@ -129,6 +130,7 @@ namespace Daily_Quest
         }
         public void HabitRemoval(AppState State)
         {
+            MaxSelect = State.Data.Habits.Count + 1;
             State.Utility.Header(
                     State,
                     "HABIT REMOVAL",
@@ -136,11 +138,42 @@ namespace Daily_Quest
                     AnchorPoint.Middle, AnchorPoint.Top
                     );
 
-            
+            Habit PendingHabit = HabitPendingDeleteIndex.HasValue
+                ? State.Data.Habits.FirstOrDefault(habit => habit.Index == HabitPendingDeleteIndex.Value)
+                : null;
+
+            if (HabitPendingDeleteIndex.HasValue && PendingHabit == null)
+            {
+                HabitPendingDeleteIndex = null;
+            }
+
+            if (PendingHabit != null)
+            {
+                State.Display.WriteString(
+                    "Are you sure you want to delete " + PendingHabit.Name + "?",
+                    new ScreenPosition(0, 0.5, -1, 0.5),
+                    AnchorPoint.Middle);
+                State.Display.WriteString(
+                    "Press Enter again to delete, or Escape to cancel",
+                    new ScreenPosition(0, 0.5, 1, 0.5),
+                    AnchorPoint.Middle);
+            }
+            else
+            {
+                for (int i = 0; i < State.Data.Habits.Count; i++)
+                {
+                    Habit habit = State.Data.Habits[i];
+                    string Label = Selected == i ? ">> " + habit.Name + " <<" : habit.Name;
+                    State.Display.WriteString(
+                        Label,
+                        new ScreenPosition(0, 0.5, -2 + i * 2, 0.5),
+                        AnchorPoint.Middle);
+                }
+            }
 
             State.Utility.Header(
                 State,
-                Selected != 3 ? "Back" : ">> BACK <<",
+                Selected != MaxSelect - 1 ? "Back" : ">> BACK <<",
                 new ScreenPosition(0, 0.5, 0, 0),
                 AnchorPoint.Middle, AnchorPoint.Bottom
                 );
@@ -185,6 +218,31 @@ namespace Daily_Quest
         }
         public override void Update(AppState State)
         {
+            if (HabitState == "Habit Removal")
+            {
+                MaxSelect = State.Data.Habits.Count + 1;
+                Selected = Math.Min(Selected, MaxSelect - 1);
+
+                if (HabitPendingDeleteIndex.HasValue && State.InputManager.IsPressed(ConsoleKey.Escape))
+                {
+                    HabitPendingDeleteIndex = null;
+                    State.InputManager.Sink();
+                }
+            }
+            else if (HabitState == "Habit Addition")
+            {
+                MaxSelect = 8;
+            }
+            else if (HabitState == "Habit View")
+            {
+                MaxSelect = State.Data.Habits.Count + 1;
+                Selected = Math.Min(Selected, MaxSelect - 1);
+            }
+            else
+            {
+                MaxSelect = 4;
+            }
+
             base.Update(State);
             if (base.IsEnabled(State))
             {
@@ -216,6 +274,18 @@ namespace Daily_Quest
             }
 
         }
+        public override void SelectedChanged(AppState State)
+        {
+            if (HabitState != "Habit Addition")
+            {
+                SelectedTextBox = null;
+                SelectedScrollSelection = null;
+                return;
+            }
+
+            base.SelectedChanged(State);
+        }
+
         public override void Select(AppState State)
         {
             base.Select(State);
@@ -224,26 +294,58 @@ namespace Daily_Quest
                 if (Selected == 0)
                 {
                     this.HabitState = "Habit Addition";
+                    SelectedChanged(State);
                 }
                 if (Selected == 1)
                 {
                     this.HabitState = "Habit Removal";
+                    HabitPendingDeleteIndex = null;
+                    Selected = 0;
+                    SelectedChanged(State);
                 }
                 if (Selected == 2)
                 {
                     this.HabitState = "Habit View";
+                    Selected = 0;
+                    SelectedChanged(State);
                 }
                 if (Selected == 3)
                 {
                     State.CurrentlyEnabledUI = "MainMenu";
                 }
             }
-            else
+            else if (this.HabitState == "Habit Removal")
             {
-                if (Selected == this.MaxSelect - 1)
+                int habitCount = State.Data.Habits.Count;
+                if (Selected == habitCount)
                 {
                     this.HabitState = "Habit Menu";
+                    HabitPendingDeleteIndex = null;
+                    SelectedChanged(State);
+                    return;
                 }
+
+                Habit selectedHabit = State.Data.Habits[Selected];
+                if (HabitPendingDeleteIndex == selectedHabit.Index)
+                {
+                    State.Data.RemoveHabit(selectedHabit.Index);
+                    HabitPendingDeleteIndex = null;
+                    MaxSelect = State.Data.Habits.Count + 1;
+                    Selected = Math.Min(Selected, MaxSelect - 1);
+                    SelectedChanged(State);
+                }
+                else
+                {
+                    HabitPendingDeleteIndex = selectedHabit.Index;
+                }
+
+                return;
+            }
+            else if (Selected == this.MaxSelect - 1)
+            {
+                this.HabitState = "Habit Menu";
+                SelectedChanged(State);
+                return;
             }
 
             if (this.HabitState == "Habit Addition")

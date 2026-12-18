@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -28,16 +29,17 @@ namespace Daily_Quest
         Days = 0,
         Hours = 1,
     }
+    [DataContract]
     internal class Habit
     {
-        public int Index;
-        public string Name;
-        public string Description;
-        public int MaxCompletion;
-        public Dictionary<long, int> Completion;
-        public HabitDifficultyIndex Difficulty;
-        public HabitTime Time;
-        public HabitType Type;
+        [DataMember] public int Index;
+        [DataMember] public string Name;
+        [DataMember] public string Description;
+        [DataMember] public int MaxCompletion;
+        [DataMember] public Dictionary<long, int> Completion;
+        [DataMember] public HabitDifficultyIndex Difficulty;
+        [DataMember] public HabitTime Time;
+        [DataMember] public HabitType Type;
 
         public Habit(string Name, string Description, int MaxCompletion, int Completion, HabitDifficultyIndex Difficulty, HabitTime Time, HabitType Type)
         {
@@ -57,30 +59,38 @@ namespace Daily_Quest
         {
             State.Data.RegisterHabit(this);
         }
-        public int GetLengthOfTimePeriod()
+        public long GetStartOfTimePeriod()
         {
-            int TotalSecondsInTimePeriod = Time == HabitTime.Daily ? 60 * 60 * 24 : Time == HabitTime.Weekly ? 60 * 60 * 24 * 7 : -1;
+            DateTime UtcNow = DateTime.UtcNow;
             if (Time == HabitTime.Monthly)
             {
-                int CurrentMonth = DateTime.UtcNow.Month;
-                int CurrentYear = DateTime.UtcNow.Year;
-                int TotalDaysInMonth = DateTime.DaysInMonth(CurrentYear, CurrentMonth);
-                TotalSecondsInTimePeriod = 60 * 60 * 24 * TotalDaysInMonth;
+                return (long)UtcNow.Year * 12 + UtcNow.Month - 1;
             }
-            return TotalSecondsInTimePeriod;
-        }
-        public int GetStartOfTimePeriod()
-        {
-            long CurrentEpochTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            int TotalSecondsInTimePeriod = GetLengthOfTimePeriod();
 
-            return (int)(CurrentEpochTime / TotalSecondsInTimePeriod);
+            long CurrentUtcDay = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / (60 * 60 * 24);
+            return Time == HabitTime.Weekly ? CurrentUtcDay / 7 : CurrentUtcDay;
         }
         public int GetTimeLeft()
         {
-            long CurrentEpochTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            int TotalSecondsInTimePeriod = GetLengthOfTimePeriod();
-            return TotalSecondsInTimePeriod - (int)(CurrentEpochTime % TotalSecondsInTimePeriod);
+            DateTime UtcNow = DateTime.UtcNow;
+            DateTime NextPeriodStart;
+            if (Time == HabitTime.Monthly)
+            {
+                NextPeriodStart = new DateTime(UtcNow.Year, UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(1);
+            }
+            else if (Time == HabitTime.Weekly)
+            {
+                long CurrentUtcDay = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / (60 * 60 * 24);
+                long NextPeriodDay = (CurrentUtcDay / 7 + 1) * 7;
+                DateTime UnixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                NextPeriodStart = UnixEpoch.AddDays(NextPeriodDay);
+            }
+            else
+            {
+                NextPeriodStart = UtcNow.Date.AddDays(1);
+            }
+
+            return (int)Math.Ceiling((NextPeriodStart - UtcNow).TotalSeconds);
         }
         public (TimeType, int) GetFormattedTimeLeft()
         {
@@ -96,12 +106,39 @@ namespace Daily_Quest
         }
         public int GetProgress()
         {
-            AddProgress(0);
-            return Completion[GetStartOfTimePeriod()];
+            return AddProgress(0);
+        }
+        public bool ResetElapsedPeriodProgress(out int CompletedPeriods)
+        {
+            if (Completion == null)
+            {
+                Completion = new Dictionary<long, int>();
+            }
+
+            long CurrentPeriod = GetStartOfTimePeriod();
+            List<long> ExpiredPeriods = Completion.Keys.Where(period => period != CurrentPeriod).ToList();
+            CompletedPeriods = ExpiredPeriods.Count(period => period < CurrentPeriod && Completion[period] >= MaxCompletion);
+
+            foreach (long period in ExpiredPeriods)
+            {
+                Completion.Remove(period);
+            }
+
+            if (!Completion.ContainsKey(CurrentPeriod))
+            {
+                Completion[CurrentPeriod] = 0;
+            }
+
+            return ExpiredPeriods.Count > 0 || CompletedPeriods > 0;
         }
         public int AddProgress(int ToAdd)
         {
-            int StartOfTimePeriod = GetStartOfTimePeriod();
+            if (Completion == null)
+            {
+                Completion = new Dictionary<long, int>();
+            }
+
+            long StartOfTimePeriod = GetStartOfTimePeriod();
             Completion[StartOfTimePeriod] = Completion.ContainsKey(StartOfTimePeriod) ? Completion[StartOfTimePeriod] : 0;
             Completion[StartOfTimePeriod] += ToAdd;
             if (Completion[StartOfTimePeriod] > MaxCompletion)
